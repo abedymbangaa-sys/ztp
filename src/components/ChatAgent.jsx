@@ -529,7 +529,19 @@ export default function ChatAgent() {
   }, [messages, loading, open]);
 
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 150);
+    if (!open) return undefined;
+    // On phones, focusing at once pops the keyboard over the welcome screen.
+    // Only auto-focus on desktop (fine pointer) or when a conversation exists.
+    let coarse = false;
+    try {
+      coarse = window.matchMedia("(pointer: coarse)").matches;
+    } catch {
+      /* ignore */
+    }
+    if (coarse && messages.length === 0) return undefined;
+    const id = setTimeout(() => inputRef.current?.focus(), 150);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   // One-time tooltip, a few seconds after the page loads (never again once
@@ -842,13 +854,17 @@ export default function ChatAgent() {
           <div className="flex-1 space-y-3 overflow-y-auto bg-gradient-to-b from-teal-50 via-white to-sky-50 px-3 py-4">
             {showWelcome && (
               <div className="flex flex-col items-center pt-2 text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-lg shadow-teal-700/30">
-                  <Sparkles className="h-7 w-7" aria-hidden="true" />
-                </div>
-                <h2 className="mt-4 text-xl font-bold leading-snug text-slate-900">{t.welcomeTitle}</h2>
-                <p className="mt-1 text-sm text-slate-500">{t.welcomeSub}</p>
+                {!keyboardOpen && (
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-lg shadow-teal-700/30">
+                    <Sparkles className="h-7 w-7" aria-hidden="true" />
+                  </div>
+                )}
+                <h2 className={`${keyboardOpen ? "mt-1 text-lg" : "mt-4 text-xl"} font-bold leading-snug text-slate-900`}>
+                  {t.welcomeTitle}
+                </h2>
+                {!keyboardOpen && <p className="mt-1 text-sm text-slate-500">{t.welcomeSub}</p>}
 
-                <div className="mt-5 grid w-full grid-cols-2 gap-2.5">
+                <div className={`${keyboardOpen ? "mt-3" : "mt-5"} grid w-full grid-cols-2 gap-2.5`}>
                   {t.actions.map((a) => {
                     const Icon = actionIcons[a.id];
                     return (
@@ -874,6 +890,7 @@ export default function ChatAgent() {
                   })}
                 </div>
 
+                {!keyboardOpen && (
                 <div className="mt-6 w-full text-left">
                   <div className="mb-2 text-sm font-semibold text-slate-700">{t.suggestedLabel}</div>
                   <div className="-mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 pb-2">
@@ -893,6 +910,7 @@ export default function ChatAgent() {
                     ))}
                   </div>
                 </div>
+                )}
               </div>
             )}
 
