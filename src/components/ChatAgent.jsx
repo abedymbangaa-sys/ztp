@@ -1,16 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
+  BedDouble,
   Bookmark,
   BookmarkCheck,
+  CalendarDays,
   Check,
+  ChevronRight,
   Compass,
   Headset,
   MapPin,
   MessageCircle,
   RotateCcw,
   SendHorizontal,
+  Sparkles,
   Star,
+  Users,
+  Waves,
   X,
 } from "lucide-react";
 import ImageWithFallback from "./ImageWithFallback";
@@ -52,6 +58,38 @@ const TEXT = {
       "Find a tour under my budget",
       "Build a family itinerary",
     ],
+    welcomeTitle: "How can I help you plan your Zanzibar trip?",
+    welcomeSub: "Tell me your days, budget and travel style.",
+    actions: [
+      { id: "stay", label: "Where to stay", prompt: "Where should I stay?" },
+      { id: "beach", label: "Best beaches", prompt: "Best beach for swimming" },
+      { id: "plan", label: "Build an itinerary", prompt: "I have 3 days. Build me an itinerary." },
+      { id: "host", label: "Find a local host", path: "/find-host" },
+    ],
+    suggestedLabel: "Suggested for you",
+    suggested: [
+      {
+        title: "Best time to visit",
+        sub: "Weather, crowds and tides",
+        prompt: "When is the best time to visit Zanzibar? Include weather, crowds and tides.",
+      },
+      {
+        title: "3 days in Stone Town",
+        sub: "A walkable heritage plan",
+        prompt: "Plan 3 days in Stone Town for me.",
+      },
+      {
+        title: "Family-friendly beaches",
+        sub: "Calm water, easy access",
+        prompt: "Which beaches are best for families with children?",
+      },
+      {
+        title: "Tours on a budget",
+        sub: "Good value, trusted providers",
+        prompt: "Find a tour under my budget.",
+      },
+    ],
+    followups: ["Show cheaper options", "Closer to the beach", "Tours nearby"],
     placeholder: "Type your question...",
     send: "Send",
     newChat: "New chat",
@@ -111,6 +149,38 @@ const TEXT = {
       "Tafuta tour kulingana na bajeti",
       "Panga safari ya familia",
     ],
+    welcomeTitle: "Nikusaidie vipi kupanga safari yako ya Zanzibar?",
+    welcomeSub: "Niambie siku ulizonazo, bajeti na mtindo wa safari.",
+    actions: [
+      { id: "stay", label: "Nikae wapi", prompt: "Nikae wapi?" },
+      { id: "beach", label: "Fukwe bora", prompt: "Ufukwe bora wa kuogelea" },
+      { id: "plan", label: "Panga ratiba", prompt: "Nina siku 3. Nipangie ratiba." },
+      { id: "host", label: "Tafuta mwenyeji", path: "/find-host" },
+    ],
+    suggestedLabel: "Mapendekezo kwako",
+    suggested: [
+      {
+        title: "Wakati bora wa kutembelea",
+        sub: "Hali ya hewa, wageni na mawimbi",
+        prompt: "Ni wakati gani bora wa kutembelea Zanzibar? Taja hali ya hewa, wingi wa wageni na mawimbi.",
+      },
+      {
+        title: "Siku 3 Stone Town",
+        sub: "Mpango wa urithi wa kutembea",
+        prompt: "Nipangie siku 3 Stone Town.",
+      },
+      {
+        title: "Fukwe za familia",
+        sub: "Maji tulivu, rahisi kufika",
+        prompt: "Ni fukwe zipi bora kwa familia zenye watoto?",
+      },
+      {
+        title: "Ziara za bajeti ndogo",
+        sub: "Thamani nzuri, watoa huduma wa kuaminika",
+        prompt: "Tafuta tour kulingana na bajeti yangu.",
+      },
+    ],
+    followups: ["Nionyeshe za bei nafuu", "Karibu na ufukwe", "Ziara za karibu"],
     placeholder: "Andika swali lako...",
     send: "Tuma",
     newChat: "Mazungumzo mapya",
@@ -494,8 +564,16 @@ export default function ChatAgent() {
       openChat(detail.source || "site");
       if (detail.prompt) setPendingPrompt(String(detail.prompt));
     }
+    // Another overlay (e.g. the Trip Builder) asks the chat to get out of the way.
+    function onClose() {
+      setOpen(false);
+    }
     window.addEventListener("zpt:open-agent", onOpen);
-    return () => window.removeEventListener("zpt:open-agent", onOpen);
+    window.addEventListener("zpt:close-agent", onClose);
+    return () => {
+      window.removeEventListener("zpt:open-agent", onOpen);
+      window.removeEventListener("zpt:close-agent", onClose);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -648,7 +726,8 @@ export default function ChatAgent() {
     logEvent("card_whatsapp", { listingId: card.id, detail: card.title, lang });
   }
 
-  const showQuick = messages.length === 0 && !loading;
+  const showWelcome = messages.length === 0 && !loading;
+  const actionIcons = { stay: BedDouble, beach: Waves, plan: CalendarDays, host: Users };
   const lastAssistantIndex = (() => {
     for (let i = messages.length - 1; i >= 0; i--) if (messages[i].role === "assistant") return i;
     return -1;
@@ -692,10 +771,10 @@ export default function ChatAgent() {
           ref={panelRef}
           role="dialog"
           aria-label={t.title}
-          className="fixed inset-0 z-50 flex flex-col bg-white sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[620px] sm:max-h-[calc(100vh-2rem)] sm:w-[400px] sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-2xl"
+          className="fixed inset-0 z-50 flex flex-col bg-white sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[720px] sm:max-h-[calc(100vh-2rem)] sm:w-[440px] sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-2xl"
         >
           {/* Header */}
-          <div className="flex items-center gap-3 bg-teal-700 px-4 py-3 text-white sm:rounded-t-2xl">
+          <div className="flex items-center gap-3 bg-gradient-to-r from-teal-800 to-teal-600 px-4 py-3 text-white sm:rounded-t-2xl">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-white/15">
               <Compass className="h-5 w-5" aria-hidden="true" />
             </div>
@@ -760,31 +839,71 @@ export default function ChatAgent() {
           )}
 
           {/* Messages */}
-          <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 px-3 py-4">
-            <div className="flex justify-start">
-              <div className="max-w-[88%] rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm">
-                <p>{t.greeting}</p>
-              </div>
-            </div>
+          <div className="flex-1 space-y-3 overflow-y-auto bg-gradient-to-b from-teal-50 via-white to-sky-50 px-3 py-4">
+            {showWelcome && (
+              <div className="flex flex-col items-center pt-2 text-center">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-teal-800 text-white shadow-lg shadow-teal-700/30">
+                  <Sparkles className="h-7 w-7" aria-hidden="true" />
+                </div>
+                <h2 className="mt-4 text-xl font-bold leading-snug text-slate-900">{t.welcomeTitle}</h2>
+                <p className="mt-1 text-sm text-slate-500">{t.welcomeSub}</p>
 
-            {showQuick && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {t.quick.map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    onClick={() => send(q, "chip")}
-                    className="rounded-full border border-teal-200 bg-white px-3 py-1.5 text-xs font-medium text-teal-800 hover:bg-teal-50"
-                  >
-                    {q}
-                  </button>
-                ))}
+                <div className="mt-5 grid w-full grid-cols-2 gap-2.5">
+                  {t.actions.map((a) => {
+                    const Icon = actionIcons[a.id];
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        onClick={() => {
+                          if (a.path) {
+                            logEvent("chip", { detail: a.label, lang });
+                            go(a.path);
+                          } else {
+                            send(a.prompt, "chip");
+                          }
+                        }}
+                        className="flex items-center gap-2.5 rounded-2xl border border-teal-100 bg-white/90 px-3 py-3 text-left text-sm font-semibold text-slate-800 shadow-sm transition hover:border-teal-300 hover:bg-white"
+                      >
+                        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <span className="leading-tight">{a.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-6 w-full text-left">
+                  <div className="mb-2 text-sm font-semibold text-slate-700">{t.suggestedLabel}</div>
+                  <div className="-mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 pb-2">
+                    {t.suggested.map((s) => (
+                      <button
+                        key={s.title}
+                        type="button"
+                        onClick={() => send(s.prompt, "chip")}
+                        className="flex w-[180px] flex-shrink-0 snap-start flex-col justify-between rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-sm transition hover:border-teal-300"
+                      >
+                        <span className="text-sm font-bold leading-snug text-slate-900">{s.title}</span>
+                        <span className="mt-1 flex items-end justify-between gap-1 text-xs text-slate-500">
+                          <span>{s.sub}</span>
+                          <ChevronRight className="h-4 w-4 flex-shrink-0 text-teal-700" aria-hidden="true" />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
 
             {messages.map((m, idx) => (
-              <div key={idx} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
-                <div className={m.role === "user" ? "max-w-[85%]" : "w-full max-w-[94%]"}>
+              <div key={idx} className={m.role === "user" ? "flex justify-end" : "flex items-start justify-start"}>
+                {m.role === "assistant" && (
+                  <div className="mr-2 mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-teal-700 text-white">
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  </div>
+                )}
+                <div className={m.role === "user" ? "max-w-[85%]" : "min-w-0 max-w-[92%] flex-1"}>
                   <div
                     className={
                       m.role === "user"
@@ -825,6 +944,21 @@ export default function ChatAgent() {
                       <MessageCircle className="h-4 w-4" aria-hidden="true" />
                       {t.whatsapp}
                     </a>
+                  )}
+
+                  {m.role === "assistant" && idx === lastAssistantIndex && !loading && (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {t.followups.map((f) => (
+                        <button
+                          key={f}
+                          type="button"
+                          onClick={() => send(f, "chip")}
+                          className="rounded-full border border-teal-200 bg-white px-3 py-1.5 text-xs font-medium text-teal-800 hover:bg-teal-50"
+                        >
+                          {f}
+                        </button>
+                      ))}
+                    </div>
                   )}
 
                   {m.role === "assistant" && idx === lastAssistantIndex && !loading && (
@@ -894,13 +1028,13 @@ export default function ChatAgent() {
                 onChange={(e) => setInput(e.target.value)}
                 maxLength={1000}
                 placeholder={t.placeholder}
-                className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-base text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600"
+                className="min-w-0 flex-1 rounded-full border border-slate-300 bg-slate-50 px-4 py-2.5 text-base text-slate-900 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-600"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label={t.send}
-                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50"
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50"
               >
                 <SendHorizontal className="h-5 w-5" aria-hidden="true" />
               </button>
