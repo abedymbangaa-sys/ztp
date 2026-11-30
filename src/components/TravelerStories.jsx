@@ -158,8 +158,8 @@ export default function TravelerStories() {
     !loading && !loadError && stories.length === 0 && activeFilter === "all" && !locationSearch.trim();
 
   return (
-    <section className="max-w-6xl mx-auto px-4 py-16">
-      <div className="mb-6">
+    <section className={`max-w-6xl mx-auto px-4 ${isTrulyEmpty ? "py-8" : "py-16"}`}>
+      <div className={isTrulyEmpty ? "mb-4" : "mb-6"}>
         <p className="text-teal-700 font-semibold text-sm uppercase tracking-wide">Real Stories</p>
         <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">Real Zanzibar Stories</h2>
         <p className="text-slate-500 mt-1">See Zanzibar through the eyes of travelers.</p>
@@ -200,16 +200,17 @@ export default function TravelerStories() {
       {isTrulyEmpty ? (
         <button
           onClick={() => setUploadOpen(true)}
-          className="w-full border-2 border-dashed border-teal-200 hover:border-teal-400 hover:bg-teal-50/40 transition rounded-2xl py-14 px-6 flex flex-col items-center justify-center text-center gap-3"
+          className="w-full border-2 border-dashed border-teal-200 hover:border-teal-400 hover:bg-teal-50/40 transition rounded-2xl py-4 px-4 flex items-center gap-4 text-left"
         >
-          <span className="flex items-center justify-center w-14 h-14 rounded-full bg-teal-50 text-teal-700">
-            <Plus className="w-6 h-6" />
+          <span className="flex flex-shrink-0 items-center justify-center w-11 h-11 rounded-full bg-teal-50 text-teal-700">
+            <Plus className="w-5 h-5" />
           </span>
-          <p className="font-bold text-slate-900">Be the first to share your Zanzibar</p>
-          <p className="text-sm text-slate-500 max-w-sm">
-            Upload a photo from your trip — sunrise in Paje, a Stone Town door, a plate of Zanzibar mix. Yours could
-            be the first story travelers see.
-          </p>
+          <span className="min-w-0">
+            <span className="block font-bold text-slate-900">Be the first to share your Zanzibar</span>
+            <span className="block text-sm text-slate-500">
+              Upload a photo from your trip. Yours could be the first story travelers see.
+            </span>
+          </span>
         </button>
       ) : loadError ? (
         <div className="text-center py-10">
@@ -290,13 +291,15 @@ export default function TravelerStories() {
       )}
 
       {/* CTAs */}
-      <div className="flex flex-col sm:flex-row gap-3 mt-8">
-        <button
-          onClick={() => setUploadOpen(true)}
-          className="bg-teal-700 text-white font-bold px-6 py-2.5 rounded-full hover:bg-teal-800 transition"
-        >
-          Share Your Photo
-        </button>
+      <div className={`flex flex-col sm:flex-row gap-3 ${isTrulyEmpty ? "mt-4" : "mt-8"}`}>
+        {!isTrulyEmpty && (
+          <button
+            onClick={() => setUploadOpen(true)}
+            className="bg-teal-700 text-white font-bold px-6 py-2.5 rounded-full hover:bg-teal-800 transition"
+          >
+            Share Your Photo
+          </button>
+        )}
         <a
           href="#traveler-reviews"
           className="text-teal-700 font-bold px-6 py-2.5 rounded-full border border-teal-200 hover:bg-teal-50 transition text-center"
