@@ -1,6 +1,7 @@
 -- ============================================================================
 -- De-duplicate approved listings
 -- Created: 2026-12-06
+-- Applied: 2026-12-06 via Supabase SQL Editor (result: 75 approved, 6 rejected)
 --
 -- Strategy: hide duplicates by setting status = 'rejected' (REVERSIBLE).
 -- The public pages and the build-time prerender only read status = 'approved',
