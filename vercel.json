@@ -26,6 +26,13 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/blog/best-time-to-visit-zanzibar",
+      "destination": "/guides/best-time-to-visit-zanzibar",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/).*)",
