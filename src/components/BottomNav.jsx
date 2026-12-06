@@ -2,18 +2,12 @@ import { Link, useLocation } from "react-router-dom";
 import Icon from "./Icon";
 import { useSavedList } from "../lib/SavedListContext";
 import { useT } from "../lib/i18n";
-import { trackEvent } from "../lib/analytics";
 
-const SITE_CONTACT_NUMBER = "255635442732";
-const WHATSAPP_HREF = `https://wa.me/${SITE_CONTACT_NUMBER}?text=${encodeURIComponent(
-  "Habari Zanzibar Expert, naomba msaada kuhusu safari yangu Zanzibar."
-)}`;
-
-// Kurasa ambazo "Explore" inaonekana kuwa active.
+// Kurasa ambazo kila tab inaonekana kuwa active.
+const STAY_PREFIXES = ["/hotels", "/where-should-i-stay"];
 const EXPLORE_PREFIXES = [
   "/things-to-do",
   "/tours",
-  "/hotels",
   "/beaches",
   "/restaurants",
   "/attractions",
@@ -32,6 +26,8 @@ const activeTab = "font-semibold text-teal-700";
 const idleTab = "font-medium text-slate-500";
 
 // Inaonekana kwenye simu tu (md:hidden). Imefichwa kwenye kurasa za admin na partner.
+// WhatsApp haipo hapa kwa makusudi: kitufe cha "Chat Now" kipo kwenye header
+// (sticky), na kila kadi ya listing ina "Ask on WhatsApp".
 export default function BottomNav() {
   const { pathname } = useLocation();
   const { savedIds } = useSavedList();
@@ -40,6 +36,7 @@ export default function BottomNav() {
   if (pathname.startsWith("/admin") || pathname.startsWith("/partner")) return null;
 
   const homeActive = pathname === "/";
+  const stayActive = matches(pathname, STAY_PREFIXES);
   const exploreActive = matches(pathname, EXPLORE_PREFIXES);
   const savedActive = matches(pathname, ["/my-zanzibar"]);
   const planActive = matches(pathname, ["/trip-builder"]);
@@ -57,12 +54,12 @@ export default function BottomNav() {
       </Link>
 
       <Link
-        to="/things-to-do"
-        className={`${baseTab} ${exploreActive ? activeTab : idleTab}`}
-        aria-current={exploreActive ? "page" : undefined}
+        to="/hotels"
+        className={`${baseTab} ${stayActive ? activeTab : idleTab}`}
+        aria-current={stayActive ? "page" : undefined}
       >
-        <Icon name="compass" />
-        {t("Explore")}
+        <Icon name="bed" />
+        {t("Stay")}
       </Link>
 
       <Link
@@ -72,6 +69,15 @@ export default function BottomNav() {
         className="-mt-[30px] flex h-16 w-16 items-center justify-center rounded-full border-4 border-slate-50 bg-teal-700 text-white shadow-[0_6px_16px_rgba(15,118,110,0.4)] hover:bg-teal-800"
       >
         <Icon name="spark" size={26} />
+      </Link>
+
+      <Link
+        to="/things-to-do"
+        className={`${baseTab} ${exploreActive ? activeTab : idleTab}`}
+        aria-current={exploreActive ? "page" : undefined}
+      >
+        <Icon name="compass" />
+        {t("Explore")}
       </Link>
 
       <Link
@@ -89,17 +95,6 @@ export default function BottomNav() {
         </span>
         {t("Saved")}
       </Link>
-
-      <a
-        href={WHATSAPP_HREF}
-        target="_blank"
-        rel="noreferrer"
-        className={`${baseTab} ${idleTab}`}
-        onClick={() => trackEvent("click_whatsapp_bottom_nav", { page: pathname })}
-      >
-        <Icon name="chat" />
-        WhatsApp
-      </a>
     </nav>
   );
 }
