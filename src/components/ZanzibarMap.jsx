@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, ZoomControl } from "react-leaflet";
 import { Link } from "react-router-dom";
 import "leaflet/dist/leaflet.css";
@@ -31,10 +31,6 @@ export default function ZanzibarMap({ listings = [], loading = false }) {
   const [storyPins, setStoryPins] = useState([]);
   const [activeCategory, setActiveCategory] = useState("");
   const [activeArea, setActiveArea] = useState("");
-  const [selectedId, setSelectedId] = useState(null);
-
-  const mapRef = useRef(null);
-  const markerRefs = useRef({}); // item.id -> Leaflet marker instance
 
   useEffect(() => {
     let isMounted = true;
@@ -83,19 +79,6 @@ export default function ZanzibarMap({ listings = [], loading = false }) {
     const present = new Set(allPins.map((item) => item.area).filter(Boolean));
     return AREAS.filter((a) => present.has(a.key));
   }, [allPins]);
-
-  function focusPin(item) {
-    setSelectedId(item.id);
-    const map = mapRef.current;
-    if (map) {
-      map.flyTo(item.coords, 13, { duration: 0.6 });
-    }
-    // Open its popup once the fly animation is done, else Leaflet can
-    // sometimes position the popup using the pre-flight view.
-    setTimeout(() => {
-      markerRefs.current[item.id]?.openPopup();
-    }, 350);
-  }
 
   return (
     <div>
@@ -161,10 +144,9 @@ export default function ZanzibarMap({ listings = [], loading = false }) {
         </div>
       )}
 
-      <div className="grid md:grid-cols-3 gap-4">
-        <div className="md:col-span-2 rounded-2xl overflow-hidden border border-slate-200 h-[420px] relative">
+      <div>
+        <div className="rounded-2xl overflow-hidden border border-slate-200 h-[420px] relative">
           <MapContainer
-            ref={mapRef}
             center={ZANZIBAR_CENTER}
             zoom={10}
             zoomControl={false}
@@ -176,14 +158,7 @@ export default function ZanzibarMap({ listings = [], loading = false }) {
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
             {pins.map((item) => (
-              <Marker
-                key={item.id}
-                position={item.coords}
-                ref={(el) => {
-                  if (el) markerRefs.current[item.id] = el;
-                }}
-                eventHandlers={{ click: () => setSelectedId(item.id) }}
-              >
+              <Marker key={item.id} position={item.coords}>
                 <Popup>
                   <div className="text-sm">
                     <p className="font-bold">{item.title}</p>
@@ -223,30 +198,6 @@ export default function ZanzibarMap({ listings = [], loading = false }) {
                 Nothing matches this filter yet - try "All categories" or "All areas".
               </p>
             </div>
-          )}
-        </div>
-
-        {/* List <-> map sync: clicking an item flies the map to it and
-            opens its popup, so the list and the map always agree on
-            what's currently in view. */}
-        <div className="h-[420px] overflow-y-auto border border-slate-200 rounded-2xl divide-y divide-slate-100">
-          {pins.length === 0 ? (
-            <p className="text-sm text-slate-400 p-4">No listings match this filter.</p>
-          ) : (
-            pins.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => focusPin(item)}
-                className={
-                  "w-full text-left px-4 py-2.5 transition " +
-                  (selectedId === item.id ? "bg-teal-50" : "hover:bg-slate-50")
-                }
-              >
-                <p className="text-sm font-semibold text-slate-800 truncate">{item.title}</p>
-                <p className="text-xs text-slate-500 truncate">{item.location}</p>
-              </button>
-            ))
           )}
         </div>
       </div>
