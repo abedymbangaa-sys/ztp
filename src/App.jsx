@@ -5,6 +5,7 @@ import { SavedListProvider } from "./lib/SavedListContext";
 import { CompareProvider } from "./lib/CompareContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import BottomNav from "./components/BottomNav";
 import SiteReviewPrompt from "./components/SiteReviewPrompt";
 import ScrollToTop from "./components/ScrollToTop";
 import Home from "./pages/Home";
@@ -73,7 +74,7 @@ export default function App() {
             (set in index.html/index.css) only shows during the brief
             genuine loading gap, never as a leftover strip on pages
             shorter than the screen. */}
-        <div className="min-h-screen bg-slate-50 flex flex-col">
+        <div className="min-h-screen bg-slate-50 flex flex-col pb-20 md:pb-0">
         <Navbar />
         <Suspense fallback={<PageLoading />}>
           <Routes>
@@ -127,6 +128,7 @@ export default function App() {
         </Suspense>
         <Footer />
         <SiteReviewPrompt />
+        <BottomNav />
         <Suspense fallback={null}>
           <ChatAgent />
         </Suspense>
