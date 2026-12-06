@@ -417,6 +417,90 @@ async function main() {
     console.warn("[prerender] Failed to write /kwa-watanzania:", err.message);
   }
 
+  // ---- Local hub pages (find-host, zanzibar-leo, photo-spots, sustainable) ----
+  // These four pages are listed in sitemap.xml (see sitemapRoutes above) but
+  // were never prerendered, so Vercel's SPA fallback served the homepage HTML
+  // (with canonical "/") for them. That can make Google treat them as
+  // duplicates / soft-404s. Writing a small static page here gives each one
+  // its own title, description and canonical, while the live React page still
+  // renders normally for real users.
+  const LOCAL_HUB_PAGES = [
+    {
+      path: "/find-host",
+      title: "Find My Local Host | Zanzibar Paradise Tours",
+      description:
+        "Answer a few quick questions and get matched with a real local host in Zanzibar who knows exactly what you're after.",
+      heading: "Find My Local Host",
+      intro:
+        "Tell us the kind of trip you want and we match you with a real local host in Zanzibar - someone who knows the island and can help you plan around your style, budget and the number of days you have.",
+      links: [
+        ["/trip-builder", "Build My Zanzibar Trip"],
+        ["/things-to-do", "Things to Do in Zanzibar"],
+        ["/hotels", "Hotels in Zanzibar"],
+      ],
+    },
+    {
+      path: "/zanzibar-leo",
+      title: "Zanzibar Leo - What's On Today | Zanzibar Paradise Tours",
+      description:
+        "Live Zanzibar today: weather, sea conditions, events and local recommendations for what to do on the island right now.",
+      heading: "Zanzibar Leo - What's On Today",
+      intro:
+        "Zanzibar Leo brings together today's weather, sea conditions and local events so you can decide what to do right now - updated live from the island.",
+      links: [
+        ["/beaches", "Beaches"],
+        ["/restaurants", "Restaurants"],
+        ["/things-to-do", "Things to Do"],
+      ],
+    },
+    {
+      path: "/photo-spots",
+      title: "Instagram Photo Spots in Zanzibar | Zanzibar Paradise Tours",
+      description:
+        "The best Instagram-worthy photo spots in Zanzibar - exact locations, the best time of day to shoot, and composition tips from locals.",
+      heading: "Zanzibar's Best Instagram Spots",
+      intro:
+        "Exact locations, the best time of day and composition tips for Zanzibar's most photogenic spots - so your shot actually looks like the ones you save.",
+      links: [
+        ["/beaches", "Beaches"],
+        ["/heritage", "Heritage Sites"],
+        ["/nature", "Nature"],
+      ],
+    },
+    {
+      path: "/sustainable",
+      title: "Sustainable & Eco-Certified Places in Zanzibar | Zanzibar Paradise Tours",
+      description:
+        "Eco-certified hotels, tours, and experiences in Zanzibar - for travelers who want their visit to support the island's environment and communities.",
+      heading: "Eco-Certified Places to Stay & Do",
+      intro:
+        "Hotels, tours and experiences marked eco-certified - for travelers who want their visit to leave a lighter footprint on Zanzibar's environment and communities.",
+      links: [
+        ["/hotels", "Eco-friendly Hotels"],
+        ["/tours", "Tours & Safaris"],
+        ["/nature", "Nature & Conservation"],
+      ],
+    },
+  ];
+
+  for (const hub of LOCAL_HUB_PAGES) {
+    try {
+      const linkHtml = hub.links
+        .map(([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`)
+        .join("");
+      writeStaticPage(template, hub.path, {
+        title: hub.title,
+        description: hub.description,
+        url: `${SITE_URL}${hub.path}`,
+        bodyHtml: `<h1>${escapeHtml(hub.heading)}</h1><p>${escapeHtml(hub.intro)}</p><ul>${linkHtml}</ul>`,
+      });
+      generated++;
+      // Already present in sitemapRoutes (declared at the top) - no push needed.
+    } catch (err) {
+      console.warn(`[prerender] Failed to write ${hub.path}:`, err.message);
+    }
+  }
+
   // ---- Blog posts ----
   try {
     const { data: posts, error } = await supabase.from("blog_posts").select("*").eq("status", "published");
