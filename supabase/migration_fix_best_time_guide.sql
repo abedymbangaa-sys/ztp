@@ -1,6 +1,7 @@
 -- ============================================================================
 -- Fix: restore the /guides/best-time-to-visit-zanzibar page
 -- Created: 2026-12-06
+-- Applied: 2026-12-06 (post_type changed to 'guide'; guides 9 / blog 7)
 --
 -- Context (honest record):
 --   migration_seo_articles.sql deleted any row with the slug
