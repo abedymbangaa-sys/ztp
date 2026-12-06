@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, ChevronDown } from "lucide-react";
 import Logo from "./Logo";
+import MobileMenu from "./MobileMenu";
 import { useLanguage, SUPPORTED_LANGUAGES } from "../lib/LanguageContext";
 import { useT } from "../lib/i18n";
 import { getAreaConfig } from "../data/areas";
@@ -38,8 +39,6 @@ const MORE_LINKS = [
   { to: "/sustainable", label: "Sustainable Zanzibar" },
   { to: "/#advertise", label: "Advertise" },
 ];
-
-const ALL_LINKS = [...MAIN_LINKS, ...MORE_LINKS];
 
 const SITE_CONTACT_NUMBER = "255635442732";
 
@@ -82,6 +81,11 @@ export default function Navbar() {
   const t = useT();
   const location = useLocation();
   const expertLink = buildNavbarExpertLink(location.pathname);
+
+  // Funga menu ya simu ukurasa ukibadilika (mfano kitufe cha "back").
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
@@ -146,49 +150,25 @@ export default function Navbar() {
 
           {/* Mobile menu toggle */}
           <button
-            onClick={() => setOpen(!open)}
-            className="md:hidden p-2 -mr-2 text-slate-700"
+            type="button"
+            onClick={() => setOpen(true)}
+            className="md:hidden flex h-11 w-11 items-center justify-center -mr-2 text-slate-700"
             aria-label="Open menu"
+            aria-expanded={open}
           >
-            {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            <Menu className="w-6 h-6" />
           </button>
         </div>
       </div>
 
-      {/* Mobile menu panel */}
-      {open && (
-        <nav className="md:hidden border-t border-slate-200 bg-white px-4 py-4 flex flex-col gap-1 text-slate-700 font-medium">
-          <div className="flex flex-wrap items-center gap-2 py-2.5 border-b border-slate-100" translate="no">
-            <span className="text-sm text-slate-500">{t("Language:")}</span>
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              aria-label="Select language"
-              translate="no"
-              className="flex-1 min-w-0 text-sm font-semibold text-slate-700 border border-slate-300 rounded-full px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-teal-600"
-            >
-              {SUPPORTED_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code} translate="no">
-                  {l.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          {ALL_LINKS.map((l) => (
-            <Link
-              key={l.to}
-              to={l.to}
-              onClick={() => setOpen(false)}
-              className="py-2.5 border-b border-slate-100"
-            >
-              {t(l.label)}
-            </Link>
-          ))}
-          <Link to="/partner/login" onClick={() => setOpen(false)} className="py-2.5 text-teal-700 font-semibold">
-            {t("Own a business? Log in")}
-          </Link>
-        </nav>
-      )}
+      {/* Menu mpya ya simu (vitu 6 + More) - iko kwenye MobileMenu.jsx */}
+      <MobileMenu
+        open={open}
+        onClose={() => setOpen(false)}
+        expertLink={expertLink}
+        language={language}
+        setLanguage={setLanguage}
+      />
     </header>
   );
 }
