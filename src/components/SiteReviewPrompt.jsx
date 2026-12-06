@@ -122,7 +122,7 @@ export default function SiteReviewPrompt() {
 
   return (
     <div
-      className="fixed z-40 bottom-20 sm:bottom-5 right-3 sm:right-5 w-[300px] max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 overflow-hidden"
+      className="fixed z-40 bottom-24 md:bottom-5 right-3 sm:right-5 w-[300px] max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 overflow-hidden"
       role="dialog"
       aria-label="Rate our website"
     >
