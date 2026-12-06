@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SEO articles #1-3
 -- Created: 2026-12-06
+-- Applied: 2026-12-06 (3 posts live: best-time-to-visit-zanzibar,
+--          zanzibar-honeymoon-guide, zanzibar-vs-maldives)
 --
 -- Adds three evergreen, high-intent blog posts (post_type = 'blog') so they
 -- appear on /blog, get their own prerendered /blog/<slug> page, and are added
