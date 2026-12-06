@@ -505,8 +505,25 @@ async function main() {
   try {
     const { data: posts, error } = await supabase.from("blog_posts").select("*").eq("status", "published");
     if (error) throw new Error(error.message);
-    for (const post of posts || []) {
-      if (post.post_type === "guide") continue; // guides get their own /guides/:slug page above
+    // Guides get their own /guides/:slug pages above; everything else is a blog post.
+    const blogPosts = (posts || []).filter((p) => p.post_type !== "guide");
+
+    // /blog hub page. Without this, Vercel's SPA rewrite served the homepage
+    // HTML (title/canonical "/") for /blog and it was never in sitemap.xml.
+    const blogListItems = blogPosts
+      .map((p) => `<li><a href="/blog/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a></li>`)
+      .join("");
+    writeStaticPage(template, "/blog", {
+      title: "Zanzibar Travel Blog — Stories, Tips & Local Guides | Visit Zanzibar Paradise",
+      description:
+        "The Visit Zanzibar Paradise blog: practical tips, hidden beaches, Stone Town history and local stories to help you plan a better Zanzibar trip.",
+      url: `${SITE_URL}/blog`,
+      bodyHtml: `<h1>Zanzibar Travel Blog</h1><ul>${blogListItems}</ul>`,
+    });
+    generated++;
+    sitemapRoutes.push("/blog");
+
+    for (const post of blogPosts) {
       try {
         const pageUrl = `${SITE_URL}/blog/${post.slug}`;
         const description = post.excerpt || (post.content || "").slice(0, 155);
