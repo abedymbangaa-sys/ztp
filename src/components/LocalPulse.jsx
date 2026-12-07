@@ -121,7 +121,7 @@ export default function LocalPulse() {
               <p className="flex items-center gap-1.5 text-sm font-bold text-slate-800">
                 <CalendarDays className="w-4 h-4 text-teal-700" /> Upcoming events
               </p>
-              <Link to="/zanzibar-leo" className="text-xs font-semibold text-teal-700 hover:underline">
+              <Link to="/zanzibar-leo" className="inline-block py-1 text-xs font-semibold text-teal-700 hover:underline">
                 All events &amp; filters
               </Link>
             </div>
@@ -130,7 +130,7 @@ export default function LocalPulse() {
                 <EventCard key={ev.id} ev={ev} compact />
               ))}
             </div>
-            <p className="mt-3 text-[11px] text-slate-400">
+            <p className="mt-3 text-[11px] text-slate-500">
               Times and prices may change. Confirm with the organizer. Full details and sources on the events page.
             </p>
           </div>
