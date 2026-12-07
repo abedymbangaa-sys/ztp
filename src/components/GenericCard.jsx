@@ -213,7 +213,7 @@ export default function GenericCard({ item, sectionKey, distanceKm }) {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`WhatsApp owner of ${item.title}`}
+            aria-label={`${t("Ask on WhatsApp")}: ${item.title}`}
             className="inline-flex items-center gap-1.5 border border-slate-300 hover:border-teal-600 hover:text-teal-700 text-slate-600 text-xs font-semibold px-3 py-1.5 rounded-full transition"
             onClick={() =>
               trackEvent("click_whatsapp_owner", {

@@ -11,12 +11,14 @@ import { AREAS } from "../data/areas";
 import StoryMapPin from "./StoryMapPin";
 import { listingPath } from "../lib/slug";
 
-// Fix default marker icons (Vite bundling breaks leaflet's default asset paths)
+// Fix default marker icons (Vite bundling breaks leaflet's default asset paths).
+// Self-hosted in /public/leaflet instead of loading from unpkg, so map pins
+// never break if a third-party CDN is slow, blocked, or goes down.
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  iconRetinaUrl: "/leaflet/marker-icon-2x.png",
+  iconUrl: "/leaflet/marker-icon.png",
+  shadowUrl: "/leaflet/marker-shadow.png",
 });
 
 const ZANZIBAR_CENTER = [-6.1659, 39.2026];

@@ -768,7 +768,6 @@ export default function ChatAgent() {
           <button
             type="button"
             onClick={() => openChat("launcher")}
-            aria-label={t.openLabel}
             className="flex items-center gap-2 rounded-full bg-teal-700 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-300"
           >
             <Compass className="h-5 w-5" aria-hidden="true" />
