@@ -295,7 +295,7 @@ export default function Home() {
             <button
               type="button"
               onClick={clearRecent}
-              className="text-xs font-semibold text-slate-400 hover:text-slate-600 underline"
+              className="text-xs font-semibold text-slate-500 hover:text-slate-700 underline py-1"
             >
               Clear
             </button>
@@ -365,7 +365,7 @@ export default function Home() {
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">Must-Dos in Every Corner of the Island</h2>
           <p className="text-slate-500 mt-1">
             Not sure where to stay?{" "}
-            <Link to="/where-should-i-stay" className="text-teal-700 font-semibold hover:underline">
+            <Link to="/where-should-i-stay" className="text-teal-700 font-semibold underline hover:text-teal-800">
               Answer 2 quick questions
             </Link>{" "}
             and we'll point you to the right one.
@@ -612,7 +612,7 @@ export default function Home() {
               Exact locations, best time of day, and composition tips for the perfect shot.
             </p>
           </div>
-          <span className="flex-shrink-0 bg-white text-amber-600 font-bold px-5 py-2.5 rounded-full">
+          <span className="flex-shrink-0 bg-white text-amber-700 font-bold px-5 py-2.5 rounded-full">
             View Spots →
           </span>
         </Link>
@@ -666,7 +666,7 @@ export default function Home() {
               </p>
               <button
                 onClick={() => setAdFormOpen(true)}
-                className="inline-block bg-amber-500 text-white font-bold px-5 py-2.5 rounded-full hover:bg-amber-600 transition text-sm"
+                className="inline-block bg-amber-500 text-slate-900 font-bold px-5 py-2.5 rounded-full hover:bg-amber-600 transition text-sm"
               >
                 Advertise Your Business
               </button>
