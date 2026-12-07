@@ -163,7 +163,7 @@ export default function TravelerStories() {
         <p className="text-teal-700 font-semibold text-sm uppercase tracking-wide">Real Stories</p>
         <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">Real Zanzibar Stories</h2>
         <p className="text-slate-500 mt-1">See Zanzibar through the eyes of travelers.</p>
-        <p className="text-xs text-slate-400 mt-2">Photos are reviewed before publication.</p>
+        <p className="text-xs text-slate-500 mt-2">Photos are reviewed before publication.</p>
       </div>
 
       {/* Filters - hidden in the true-empty state since there's nothing to filter yet */}

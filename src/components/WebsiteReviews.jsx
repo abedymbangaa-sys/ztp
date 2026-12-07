@@ -4,13 +4,14 @@ import { supabase } from "../lib/supabase";
 import StarRating from "./StarRating";
 
 // A small rotating set of pleasant colors so avatars don't all look the same
+// 700-level shades so the white initials keep at least 4.5:1 contrast.
 const AVATAR_COLORS = [
-  "bg-teal-600",
-  "bg-amber-500",
-  "bg-sky-600",
-  "bg-rose-500",
+  "bg-teal-700",
+  "bg-amber-700",
+  "bg-sky-700",
+  "bg-rose-700",
   "bg-violet-600",
-  "bg-emerald-600",
+  "bg-emerald-700",
 ];
 
 function avatarColor(name) {
