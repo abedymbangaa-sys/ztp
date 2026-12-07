@@ -24,7 +24,7 @@ export const STAMP_TYPES = {
   },
   food: {
     label: "Food Stamp",
-    color: "#C1690B",
+    color: "#A85B0A",
     description: "Restaurants, food markets and local food experiences.",
     zeroCopy: "Discover your first Zanzibar food spot",
     route: "/restaurants",
