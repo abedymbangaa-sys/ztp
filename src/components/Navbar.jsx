@@ -97,13 +97,13 @@ export default function Navbar() {
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-4 text-sm font-medium text-slate-700 whitespace-nowrap">
           {MAIN_LINKS.map((l) => (
-            <Link key={l.to} to={l.to} className="hover:text-teal-700">
+            <Link key={l.to} to={l.to} className="inline-block py-1 hover:text-teal-700">
               {t(l.label)}
             </Link>
           ))}
 
           <div className="relative" onMouseEnter={() => setMoreOpen(true)} onMouseLeave={() => setMoreOpen(false)}>
-            <button className="flex items-center gap-1 hover:text-teal-700">
+            <button className="flex items-center gap-1 py-1 hover:text-teal-700">
               {t("Explore More")} <ChevronDown className="w-3.5 h-3.5" />
             </button>
             {moreOpen && (
