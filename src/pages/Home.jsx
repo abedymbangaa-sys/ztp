@@ -451,7 +451,7 @@ export default function Home() {
                   <h3 className="font-bold text-lg text-slate-900 mb-1">{c.title}</h3>
                   <p className="text-teal-700 text-sm font-semibold mb-3">{c.tagline}</p>
                   <p className="text-slate-500 text-sm leading-relaxed mb-3">{c.description}</p>
-                  <p className="text-xs font-semibold text-slate-400">
+                  <p className="text-xs font-semibold text-slate-500">
                     {count} place{count === 1 ? "" : "s"}
                     {c.estimatedTime ? ` · ${c.estimatedTime}` : ""}
                   </p>
