@@ -20,3 +20,7 @@ html, body {
 .goog-te-banner-frame, .goog-te-balloon-frame, #goog-gt-tt, .goog-tooltip, .skiptranslate > iframe { display: none !important; }
 .goog-text-highlight { background: none !important; box-shadow: none !important; }
 body { top: 0 !important; }
+
+/* Leaflet's attribution links are tiny (~14px). Give them a larger tappable
+   area without changing the visual size of the text. */
+.leaflet-control-attribution a { display: inline-block; padding: 5px 4px; }
