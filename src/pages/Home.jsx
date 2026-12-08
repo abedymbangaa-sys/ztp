@@ -157,22 +157,31 @@ export default function Home() {
       {/* Hero */}
       <section className="relative text-white overflow-hidden min-h-[640px] flex items-center bg-gradient-to-br from-teal-900 via-teal-800 to-slate-900">
         {!settingsLoading &&
-          heroImages.map((src, i) => (
-            <img
-              key={src}
-              src={src}
-              alt="Zanzibar coastline"
-              fetchpriority={i === 0 ? "high" : undefined}
-              onLoad={() => i === 0 && setHeroLoaded(true)}
-              className={
-                "absolute inset-0 w-full h-full object-cover scale-105 transition-opacity duration-[1500ms] ease-in-out " +
-                (heroLoaded && i === heroIndex ? "opacity-100" : "opacity-0")
-              }
-              onError={(e) => {
-                e.target.style.display = "none";
-              }}
-            />
-          ))}
+          heroImages.map((src, i) => {
+            // Only the first hero photo is fetched on initial page load. The
+            // rotation photos mount after that photo has finished, so a slow
+            // connection paints the hero quickly instead of downloading every
+            // rotation photo (previously ~1 MB) before anything appears.
+            if (i > 0 && !heroLoaded) return null;
+            return (
+              <img
+                key={src}
+                src={src}
+                alt="Zanzibar coastline"
+                fetchpriority={i === 0 ? "high" : "low"}
+                decoding="async"
+                onLoad={() => i === 0 && setHeroLoaded(true)}
+                className={
+                  "absolute inset-0 w-full h-full object-cover scale-105 transition-opacity duration-[1500ms] ease-in-out " +
+                  (heroLoaded && i === heroIndex ? "opacity-100" : "opacity-0")
+                }
+                onError={(e) => {
+                  e.target.style.display = "none";
+                  if (i === 0) setHeroLoaded(true);
+                }}
+              />
+            );
+          })}
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-teal-950/45 to-slate-950/85" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-slate-950/90 to-transparent" />
 
