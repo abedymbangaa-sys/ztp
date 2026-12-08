@@ -355,6 +355,9 @@ export default function SectionDetail() {
 function guideForListing(item) {
   const title = String(item?.title || "").toLowerCase();
   const location = String(item?.location || "").toLowerCase();
+  if (title.includes("stone town") || location.includes("stone town")) {
+    return { slug: "stone-town-zanzibar-guide", label: "Read the Stone Town guide" };
+  }
   if (title.includes("bwejuu") || location.includes("bwejuu")) {
     return { slug: "bwejuu-beach-zanzibar", label: "Read the Bwejuu Beach guide" };
   }
