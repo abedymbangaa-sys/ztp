@@ -3,7 +3,8 @@ import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useSEO } from "../lib/useSEO";
 import { readPreload } from "../data/hooks";
-import { AlertTriangle, RefreshCw, MapPin, Hotel, Compass, BookOpenText } from "lucide-react";
+import { AlertTriangle, RefreshCw, MapPin, Hotel, Compass, BookOpenText, MessageCircle } from "lucide-react";
+import { SITE_CONTACT_NUMBER } from "../lib/whatsapp";
 
 const SITE_URL = "https://visitzanzibarparadise.com";
 
@@ -139,6 +140,35 @@ export default function GuideDetail() {
             {restOfContent}
           </div>
         )}
+
+        {/* Conversion: guides are where search traffic lands, so give the
+            reader a direct way to ask for help instead of only offering
+            more links to browse. Prefilled message tells us which guide
+            they came from. */}
+        <div className="mt-10 rounded-2xl border border-teal-100 bg-teal-50/70 p-5 sm:p-6">
+          <p className="font-semibold text-slate-900 text-lg mb-1">Want help planning this part of your trip?</p>
+          <p className="text-slate-600 mb-4">
+            Ask a local on WhatsApp. It is free, and we do not add commission to anything you book.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <a
+              href={`https://wa.me/${SITE_CONTACT_NUMBER}?text=${encodeURIComponent(
+                `Hi! I'm reading your guide "${post.title}" on visitzanzibarparadise.com. Can you help me plan this part of my trip?`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold px-5 py-3 rounded-full transition"
+            >
+              <MessageCircle className="w-4 h-4" /> Ask on WhatsApp
+            </a>
+            <Link
+              to="/things-to-do"
+              className="inline-flex items-center justify-center gap-2 bg-white border border-teal-200 text-teal-800 font-semibold px-5 py-3 rounded-full hover:border-teal-400 transition"
+            >
+              <Compass className="w-4 h-4" /> See tours &amp; activities
+            </Link>
+          </div>
+        </div>
 
         <div className="mt-12 pt-8 border-t border-slate-100">
           <p className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">Keep exploring</p>
