@@ -354,6 +354,10 @@ export default function SectionDetail() {
 // add an entry here when a new guide targets a category or place.
 function guideForListing(item) {
   const title = String(item?.title || "").toLowerCase();
+  const location = String(item?.location || "").toLowerCase();
+  if (title.includes("bwejuu") || location.includes("bwejuu")) {
+    return { slug: "bwejuu-beach-zanzibar", label: "Read the Bwejuu Beach guide" };
+  }
   if (item?.category_key === "caves") {
     if (title.includes("maalum")) {
       return { slug: "maalum-cave-zanzibar", label: "Read the full Maalum Cave guide" };
