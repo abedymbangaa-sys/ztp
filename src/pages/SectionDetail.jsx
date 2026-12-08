@@ -9,7 +9,7 @@ import { getStoredUTM } from "../lib/utm";
 import { SectionIcon } from "../lib/icons";
 import { formatLocation } from "../lib/locations";
 import { buildDirectionsUrl } from "../lib/maps";
-import { MapPin, ExternalLink, ShieldCheck, BadgeCheck, CloudRain, RefreshCw, AlertTriangle } from "lucide-react";
+import { MapPin, ExternalLink, ShieldCheck, BadgeCheck, CloudRain, RefreshCw, AlertTriangle, BookOpenText } from "lucide-react";
 import ReviewsSection from "../components/ReviewsSection";
 import RelatedListings from "../components/RelatedListings";
 import PhotoGallery from "../components/PhotoGallery";
@@ -247,6 +247,24 @@ export default function SectionDetail() {
               );
             })()}
 
+            {/* Guides that go deeper than the listing description. Search
+                Console shows "maalum cave", "kuza cave" and "caves in
+                zanzibar" impressions landing on these thin listing pages, so
+                each one links to the matching guide instead of being a dead
+                end for visitors and crawlers. */}
+            {(() => {
+              const guide = guideForListing(item);
+              if (!guide) return null;
+              return (
+                <Link
+                  to={`/guides/${guide.slug}`}
+                  className="mt-5 inline-flex items-center gap-1.5 text-teal-700 font-semibold hover:underline"
+                >
+                  <BookOpenText className="w-4 h-4" /> {t(guide.label)}
+                </Link>
+              );
+            })()}
+
             <div className="mt-8 pt-4 border-t border-slate-100">
               <button
                 onClick={() => {
@@ -329,6 +347,23 @@ export default function SectionDetail() {
       />
     </div>
   );
+}
+
+// Which guide, if any, a listing should link to. Kept as a tiny explicit map
+// instead of a query so there is no extra network request on listing pages;
+// add an entry here when a new guide targets a category or place.
+function guideForListing(item) {
+  const title = String(item?.title || "").toLowerCase();
+  if (item?.category_key === "caves") {
+    if (title.includes("maalum")) {
+      return { slug: "maalum-cave-zanzibar", label: "Read the full Maalum Cave guide" };
+    }
+    if (title.includes("kuza")) {
+      return { slug: "kuza-cave-zanzibar", label: "Read the full Kuza Cave guide" };
+    }
+    return { slug: "caves-in-zanzibar", label: "Compare every cave in Zanzibar" };
+  }
+  return null;
 }
 
 // Skeleton shown while the listing is loading, matching the real page's
