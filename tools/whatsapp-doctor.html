@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ZPT WhatsApp Doctor</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 80px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 18px; color: #475569; font-size: 14px; }
+  #verdict { border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; border: 2px solid #cbd5e1; background: #f8fafc; }
+  #verdict .label { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+  #verdict .headline { font-size: 22px; font-weight: 700; margin: 4px 0 6px; }
+  #verdict .detail { font-size: 14px; line-height: 1.5; }
+  #verdict.ready { border-color: #0f766e; background: #ecfdf5; color: #064e3b; }
+  #verdict.bad { border-color: #b91c1c; background: #fef2f2; color: #7f1d1d; }
+  #verdict.warn { border-color: #b45309; background: #fffbeb; color: #78350f; }
+  #verdict.idle { border-color: #cbd5e1; background: #f8fafc; color: #334155; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin: 10px 0 4px; text-transform: uppercase; letter-spacing: .04em; }
+  input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 14px; font-family: ui-monospace, Consolas, monospace; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 220px; }
+  button { border: 0; border-radius: 999px; padding: 11px 20px; font-size: 14px; font-weight: 600; cursor: pointer; margin: 14px 8px 0 0; }
+  button.primary { background: #0f766e; color: #fff; }
+  button.secondary { background: #e2e8f0; color: #0f172a; }
+  #out { white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.55; background: #0b1418; color: #d7f0ee; border-radius: 12px; padding: 16px; min-height: 120px; }
+  .ok { color: #5eead4; }
+  .bad { color: #fca5a5; }
+  .warn { color: #fcd34d; }
+  .note { font-size: 13px; color: #475569; background: #f8fafc; border-left: 3px solid #94a3b8; padding: 10px 12px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ZPT WhatsApp Doctor</h1>
+  <p class="sub">Read-only checks against the Meta Graph API, run from your own browser. The token and the app secret stay in this page's memory: they are never saved and never sent anywhere except graph.facebook.com.</p>
+
+  <div id="verdict" class="idle">
+    <div class="label">Verdict</div>
+    <div class="headline" id="v-headline">Not checked yet</div>
+    <div class="detail" id="v-detail">Paste an access token below and press "Run all checks".</div>
+  </div>
+
+  <div class="card">
+    <label for="token">Access token (paste, do not share)</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="EAAG..." />
+
+    <div class="row">
+      <div>
+        <label for="appId">App ID</label>
+        <input id="appId" value="1123054770328133" spellcheck="false" />
+      </div>
+      <div>
+        <label for="wabaId">WhatsApp Business Account ID</label>
+        <input id="wabaId" value="1161939729668759" spellcheck="false" />
+      </div>
+      <div>
+        <label for="phoneId">Phone Number ID</label>
+        <input id="phoneId" value="1370061349533971" spellcheck="false" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="appSecret">App secret (optional - only to check the webhook fields)</label>
+        <input id="appSecret" type="password" autocomplete="off" spellcheck="false" placeholder="leave empty to skip that check" />
+      </div>
+    </div>
+
+    <button class="primary" id="run">Run all checks</button>
+    <button class="secondary" id="subscribe">Subscribe app to WABA</button>
+    <button class="secondary" id="copy">Copy report</button>
+    <div style="margin-top:10px;font-size:12px;color:#64748b">Reloading this page clears the fields on purpose. Nothing is stored.</div>
+  </div>
+
+  <div class="card">
+    <div id="out">Not run yet.</div>
+  </div>
+
+  <div class="card">
+    <div class="note">
+      If every call fails with a network/CORS error, this browser is blocking the requests. Use
+      <b>developers.facebook.com/tools/explorer</b> instead with the same paths, or run the checks from a server.
+      A "READY" verdict plus no reply in WhatsApp almost always means the app is still in Development mode and your
+      number is not listed under <b>WhatsApp &gt; API Setup &gt; To</b>.
+    </div>
+  </div>
+</main>
+<script>
+const V = "v23.0";
+const out = document.getElementById("out");
+const lines = [];
+let report = [];
+const state = { token: null, app: null, waba: null, fields: null, phone: null };
+
+function log(text, cls) {
+  lines.push(cls ? `<span class="${cls}">${escapeHtml(text)}</span>` : escapeHtml(text));
+  out.innerHTML = lines.join("\n");
+  report.push(text);
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function clear() { lines.length = 0; report = []; out.textContent = ""; }
+function tok() { return document.getElementById("token").value.trim(); }
+
+async function graph(path, init) {
+  const url = `https://graph.facebook.com/${V}/${path}`;
+  const sep = path.includes("?") ? "&" : "?";
+  const withToken = `${url}${sep}access_token=${encodeURIComponent(tok())}`;
+  const res = await fetch(withToken, init || {});
+  let json = null;
+  try { json = await res.json(); } catch { json = null; }
+  return { status: res.status, json };
+}
+
+async function checkApp() {
+  const appId = document.getElementById("appId").value.trim();
+  const r = await graph(`${appId}?fields=name,link,privacy_policy_url,app_type`);
+  if (r.status === 200) {
+    const d = r.json || {};
+    state.app = { ok: true, privacy: !!d.privacy_policy_url, name: d.name || "" };
+    log(`APP: ${d.name || "(no name)"}  type=${d.app_type || "?"}`, "ok");
+    log(`  privacy_policy_url: ${d.privacy_policy_url || "MISSING (blocks publishing)"}`, d.privacy_policy_url ? "" : "warn");
+  } else {
+    state.app = { ok: false };
+    log(`APP check failed: HTTP ${r.status} ${JSON.stringify(r.json)}`, "bad");
+  }
+}
+
+async function checkToken() {
+  const r = await graph(`debug_token?input_token=${encodeURIComponent(tok())}`);
+  if (r.status !== 200) {
+    state.token = { ok: false };
+    log(`TOKEN check failed: HTTP ${r.status} ${JSON.stringify(r.json)}`, "bad");
+    return;
+  }
+  const d = r.json.data || {};
+  const scopes = d.scopes || [];
+  const permanent = d.type === "SYSTEM_USER" && d.expires_at === 0;
+  state.token = { ok: true, valid: !!d.is_valid, permanent, scopes, expires: d.expires_at };
+  log(`TOKEN valid=${d.is_valid}  app_id=${d.app_id || "?"}  type=${d.type || "?"}`, d.is_valid ? "ok" : "bad");
+  log(`  expires_at=${d.expires_at === 0 ? "never (permanent)" : new Date((d.expires_at || 0) * 1000).toISOString()}`, d.expires_at === 0 ? "ok" : "warn");
+  if (!permanent) {
+    log("  WARNING: this is not a permanent token. Short-lived tokens expire (often within 24 hours) and then every reply fails with 401. Create a System User token with expiry 'Never'.", "warn");
+  }
+  for (const need of ["whatsapp_business_messaging", "whatsapp_business_management"]) {
+    log(`  scope ${need}: ${scopes.includes(need) ? "yes" : "NO"}`, scopes.includes(need) ? "ok" : "bad");
+  }
+}
+
+async function checkSubscription() {
+  const waba = document.getElementById("wabaId").value.trim();
+  const appId = document.getElementById("appId").value.trim();
+  const r = await graph(`${waba}/subscribed_apps`);
+  if (r.status !== 200) {
+    state.waba = { ok: false };
+    log(`SUBSCRIPTION check failed: HTTP ${r.status} ${JSON.stringify(r.json)}`, "bad");
+    return;
+  }
+  const apps = (r.json && r.json.data) || [];
+  const mine = apps.find((a) => String(a.whatsapp_business_api_data?.id || a.id || "") === appId);
+  state.waba = { ok: !!mine, count: apps.length };
+  if (!apps.length) {
+    log("WABA SUBSCRIPTION: no app subscribed  <-- messages webhooks will NOT arrive", "bad");
+    return;
+  }
+  for (const a of apps) {
+    log(`  subscribed app: ${a.whatsapp_business_api_data?.name || a.name || "?"} id=${a.whatsapp_business_api_data?.id || a.id || "?"}`, "ok");
+  }
+  log(`WABA SUBSCRIPTION: our app ${mine ? "IS" : "IS NOT"} subscribed`, mine ? "ok" : "bad");
+}
+
+async function checkWebhookFields() {
+  const appId = document.getElementById("appId").value.trim();
+  const secret = document.getElementById("appSecret").value.trim();
+  // /{app-id}/subscriptions rejects user tokens; it needs an app access token
+  // ("<app-id>|<app-secret>"). The secret is used only here, in memory.
+  if (!secret) {
+    state.fields = { checked: false };
+    log("WEBHOOK FIELDS: skipped - paste the app secret above to check whether the \"messages\" field is subscribed.", "warn");
+    return;
+  }
+  const res = await fetch(`https://graph.facebook.com/${V}/${appId}/subscriptions?access_token=${encodeURIComponent(`${appId}|${secret}`)}`);
+  let json = null;
+  try { json = await res.json(); } catch { /* ignore */ }
+  if (res.status !== 200) {
+    state.fields = { checked: false };
+    log(`WEBHOOK FIELDS check failed: HTTP ${res.status} ${JSON.stringify(json)}`, "bad");
+    return;
+  }
+  const rows = (json && json.data) || [];
+  if (!rows.length) {
+    state.fields = { checked: true, callback: false, messages: false, active: false };
+    log("APP WEBHOOK: no callback URL registered  <-- no POST will ever arrive", "bad");
+    return;
+  }
+  const wa = rows.find((x) => x.object === "whatsapp_business_account");
+  if (!wa) {
+    state.fields = { checked: true, callback: false, messages: false, active: false };
+    log("APP WEBHOOK: no whatsapp_business_account subscription", "bad");
+    return;
+  }
+  const fields = wa.fields || [];
+  const hasMessages = fields.some((f) => f.name === "messages");
+  state.fields = { checked: true, callback: true, messages: hasMessages, active: !!wa.active, url: wa.callback_url };
+  log(`APP WEBHOOK: object=${wa.object}  active=${wa.active}`, wa.active ? "ok" : "bad");
+  log(`  callback_url: ${wa.callback_url || "(none)"}`);
+  log(`  field "messages": ${hasMessages ? "subscribed" : "NOT SUBSCRIBED  <-- no POST will arrive"}`, hasMessages ? "ok" : "bad");
+  log(`  all fields: ${fields.map((f) => f.name).join(", ") || "(none)"}`);
+}
+
+async function checkPhone() {
+  const phone = document.getElementById("phoneId").value.trim();
+  const r = await graph(`${phone}?fields=display_phone_number,verified_name,status,name_status,quality_rating,platform_type`);
+  if (r.status !== 200) {
+    state.phone = { ok: false };
+    log(`PHONE check failed: HTTP ${r.status} ${JSON.stringify(r.json)}`, "bad");
+    return;
+  }
+  const d = r.json || {};
+  state.phone = { ok: true, status: d.status || "", number: d.display_phone_number || "" };
+  log(`PHONE: ${d.display_phone_number || "?"}  name=${d.verified_name || "?"}`, "ok");
+  log(`  status=${d.status || "?"}  name_status=${d.name_status || "?"}  platform=${d.platform_type || "?"}`, d.status === "CONNECTED" ? "ok" : "warn");
+}
+
+function renderVerdict() {
+  const box = document.getElementById("verdict");
+  const head = document.getElementById("v-headline");
+  const detail = document.getElementById("v-detail");
+  const blockers = [];
+  const warnings = [];
+
+  if (!state.token) blockers.push("The access token could not be read.");
+  else if (!state.token.ok || !state.token.valid) blockers.push("The access token is invalid or expired. Create a new one.");
+  else {
+    if (!state.token.scopes.includes("whatsapp_business_messaging")) blockers.push("The token is missing the whatsapp_business_messaging permission.");
+    if (!state.token.permanent) warnings.push("The token is temporary and will expire. Replace it with a permanent System User token.");
+  }
+
+  if (state.app && !state.app.ok) blockers.push("The app details could not be read with this token.");
+  if (state.app && state.app.ok && !state.app.privacy) warnings.push("Privacy Policy URL is missing in App settings (blocks publishing the app).");
+
+  if (state.waba && state.waba.ok === false) blockers.push("The app is not subscribed to the WhatsApp account. Press 'Subscribe app to WABA'.");
+  if (state.fields && state.fields.checked) {
+    if (!state.fields.callback) blockers.push("No webhook callback URL is registered for the app.");
+    else if (!state.fields.messages) blockers.push("The webhook field 'messages' is not subscribed (WhatsApp > Configuration > Webhook fields).");
+    if (state.fields.callback && !state.fields.active) blockers.push("The app webhook is not active.");
+  } else if (state.fields && state.fields.checked === false) {
+    warnings.push("Webhook field subscription was not checked (no app secret entered).");
+  }
+
+  if (state.phone && !state.phone.ok) blockers.push("The phone number details could not be read.");
+  if (state.phone && state.phone.ok && state.phone.status !== "CONNECTED") blockers.push(`The phone number status is ${state.phone.status || "unknown"}, not CONNECTED.`);
+
+  box.className = "";
+  if (blockers.length) {
+    box.classList.add("bad");
+    head.textContent = "NOT READY";
+    detail.textContent = blockers[0] + (blockers.length > 1 ? ` (+${blockers.length - 1} more problem${blockers.length > 2 ? "s" : ""} in the report below)` : "");
+  } else if (warnings.length) {
+    box.classList.add("warn");
+    head.textContent = "READY, WITH ONE WARNING";
+    detail.textContent = warnings[0];
+  } else {
+    box.classList.add("ready");
+    head.textContent = "READY";
+    detail.textContent = "Token, WABA subscription, webhook field and phone number all look correct. Send a WhatsApp message to the test number to confirm the reply.";
+  }
+}
+
+async function runAll() {
+  if (!tok()) { out.textContent = "Paste an access token first."; return; }
+  clear();
+  state.token = state.app = state.waba = state.fields = state.phone = null;
+  log(`Checks started ${new Date().toLocaleString()} (token length ${tok().length}, not shown)`);
+  await checkApp();
+  await checkToken();
+  await checkSubscription();
+  await checkWebhookFields();
+  await checkPhone();
+  log("");
+  log("Red lines are blockers. The verdict above uses the first one.");
+  renderVerdict();
+}
+
+document.getElementById("run").addEventListener("click", async () => {
+  try { await runAll(); } catch (e) {
+    document.getElementById("verdict").className = "bad";
+    document.getElementById("v-headline").textContent = "NOT CHECKED";
+    document.getElementById("v-detail").textContent = "Network or CORS error. Try developers.facebook.com/tools/explorer with the same paths.";
+    log(`Network/CORS error: ${e && e.message ? e.message : e}`, "bad");
+  }
+});
+
+document.getElementById("subscribe").addEventListener("click", async () => {
+  if (!tok()) { out.textContent = "Paste an access token first."; return; }
+  clear();
+  const waba = document.getElementById("wabaId").value.trim();
+  try {
+    const r = await graph(`${waba}/subscribed_apps`, { method: "POST" });
+    log(`POST ${waba}/subscribed_apps -> HTTP ${r.status} ${JSON.stringify(r.json)}`, r.status === 200 ? "ok" : "bad");
+    await checkSubscription();
+    renderVerdict();
+  } catch (e) {
+    log(`Network/CORS error: ${e && e.message ? e.message : e}`, "bad");
+  }
+});
+
+document.getElementById("copy").addEventListener("click", async () => {
+  const text = report.join("\n");
+  try { await navigator.clipboard.writeText(text); out.innerHTML += "\n\n<span class='ok'>Report copied.</span>"; }
+  catch { out.innerHTML += "\n\n<span class='warn'>Copy failed - select the text manually.</span>"; }
+});
+</script>
+</body>
+</html>
