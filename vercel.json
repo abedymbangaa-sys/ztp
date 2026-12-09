@@ -41,12 +41,10 @@
   ],
   "functions": {
     "api/agent.js": {
-      "maxDuration": 30,
-      "includeFiles": "api/_lib/**"
+      "maxDuration": 30
     },
     "api/whatsapp.js": {
-      "maxDuration": 30,
-      "includeFiles": "api/_lib/**"
+      "maxDuration": 30
     }
   }
 }
